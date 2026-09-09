@@ -134,6 +134,7 @@ export class baseSeal{
     }
 
     attack(x, y, damage, knock, deltaTime,lr){
+        if(!this.game.player.deadstart){
             if(!this.isAttacking){
                 this.isAttacking=true;
                 this.frameX=0;
@@ -143,6 +144,7 @@ export class baseSeal{
                 this.hitboxcreated=true;
             }
             this.attacktimer+=deltaTime;
+        }
     }
 
     draw(context){

@@ -266,7 +266,7 @@ window.addEventListener('load',function(){
     }
     const game = new Game(canvas.width, canvas.height);
     let lastTime=0;
-    console.log(game);
+    // console.log(game);
     function animate(timeStamp){
 
         const deltaTime= timeStamp-lastTime;

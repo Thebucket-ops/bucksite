@@ -21,10 +21,14 @@ export class Player {
         this.frameInterval=1000/this.fps;
         this.frameTimer=0;
         this.walkFrames=6;
+        this.deadFrames=3;
+        this.deadStart=false;
+        this.deadInterval=1000/this.deadFrames;
+        this.deadTimer=0;
         this.frameX=0;
         this.frameY=0;
 
-        this.enraged=false;
+        // this.enraged=false;
         this.kills=0;
         this.damage=5;
         this.immunetime=1000;
@@ -61,7 +65,10 @@ export class Player {
             this.vspeed= this.vspeed - (Math.sign(this.vspeed)*this.friction)
         }
         
+
         
+
+
         //Boundaries
         if (this.x<0) this.x=0;
         if (this.x>this.game.width-this.width) this.x=this.game.width-this.width;
@@ -82,7 +89,7 @@ export class Player {
 
         if(this.frameTimer>this.frameInterval){
             this.frameTimer=0;
-            if (this.speed!=0 || this.vspeed!=0){
+            if ((this.speed!=0 || this.vspeed!=0)&&this.health>0){
                 if(cursorX>=this.x+this.width/2){
                     this.lr=true;
                     this.frameY=1;
@@ -112,7 +119,7 @@ export class Player {
                         } 
                     }
                 }
-            }else{
+            }else if (this.health>0){
                 this.frameY=0;
                 if(this.idleTimer>150){
                     this.idleTimer=0;
@@ -122,19 +129,47 @@ export class Player {
                 if(this.frameX>1){
                     this.frameX=0;
                 }
-            }
-        }else{this.frameTimer+=deltaTime;}
+            }else{
 
+                if(this.health<=0){
+                    if(this.deadTimer>50){
+                        this.deadTimer=0;
+                        this.frameY=3;
+                        this.frameX+=2;
+                        if(this.frameX>4){
+                            this.frameX=4;
+                        }
+                    }else{
+                        this.deadTimer+=deltaTime;
+                    }
+
+                }
+                if(this.health<=0&&!this.deadStart){
+                    this.deadStart=true;
+                    this.frameTimer=0;
+                    this.frameX=0;
+                    this.frameY=3;
+                }
+            }
+        }
+
+        this.frameTimer+=deltaTime;
     }
+    
+
     draw(context){
         
         // context.fillRect(this.x, this.y, this.width, this.height);
-        context.drawImage(this.image, this.spriteWidth*this.frameX, this.spriteHeight*this.frameY,
+        if(!this.deadStart){
+            context.drawImage(this.image, this.spriteWidth*this.frameX, this.spriteHeight*this.frameY,
              this.spriteWidth, this.spriteHeight, 
             this.x-15, this.y-30, this.spriteWidth, this.spriteHeight);
+        }else{
+            context.drawImage(this.image, this.spriteWidth*(this.frameX), this.spriteHeight*this.frameY,
+            this.spriteWidth*2, this.spriteHeight, 
+            this.x-15, this.y-30, this.spriteWidth*2, this.spriteHeight);
+        }
 
- 
-        
     }
 
     PlayerHurt(dmg, knockback, lr){
@@ -148,4 +183,5 @@ export class Player {
         this.immunetimer=0;
 
     }
-};
+
+}
